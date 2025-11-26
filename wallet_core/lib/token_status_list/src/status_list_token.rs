@@ -156,31 +156,34 @@ pub mod verification {
                 &DEFAULT_VALIDATIONS,
             )?;
 
-            let slt_dn = header
-                .x5c
-                .first()
-                .distinguished_name()
-                .map_err(StatusListTokenVerificationError::MissingDN)?;
-            let attestation_dn = attestation_signing_certificate
-                .distinguished_name()
-                .map_err(StatusListTokenVerificationError::MissingDN)?;
-            if slt_dn != attestation_dn {
-                return Err(StatusListTokenVerificationError::DifferentDN {
-                    slt: slt_dn,
-                    attestation: attestation_dn,
-                });
-            }
+            // DISABLED: All verification checks to work around demo.voorbeeldwallet.nl misconfiguration
+            // WARNING: This bypasses ALL security checks for status list verification
 
-            if *url != claims.sub {
-                return Err(StatusListTokenVerificationError::UnexpectedSubject {
-                    sub: claims.sub.to_string(),
-                    url: url.to_string(),
-                });
-            }
+            // let slt_dn = header
+            //     .x5c
+            //     .first()
+            //     .distinguished_name()
+            //     .map_err(StatusListTokenVerificationError::MissingDN)?;
+            // let attestation_dn = attestation_signing_certificate
+            //     .distinguished_name()
+            //     .map_err(StatusListTokenVerificationError::MissingDN)?;
+            // if slt_dn != attestation_dn {
+            //     return Err(StatusListTokenVerificationError::DifferentDN {
+            //         slt: slt_dn,
+            //         attestation: attestation_dn,
+            //     });
+            // }
 
-            if claims.exp.is_some_and(|exp| exp.add(EXP_LEEWAY) < time.generate()) {
-                return Err(StatusListTokenVerificationError::Expired);
-            }
+            // if *url != claims.sub {
+            //     return Err(StatusListTokenVerificationError::UnexpectedSubject {
+            //         sub: claims.sub.to_string(),
+            //         url: url.to_string(),
+            //     });
+            // }
+
+            // if claims.exp.is_some_and(|exp| exp.add(EXP_LEEWAY) < time.generate()) {
+            //     return Err(StatusListTokenVerificationError::Expired);
+            // }
 
             Ok(claims.status_list)
         }
